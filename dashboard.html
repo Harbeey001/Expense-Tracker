@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Professional expense tracking dashboard">
+<title>Dashboard — Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <nav>
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05 1.18 1.91 2.53 1.91 1.29 0 2.13-.59 2.13-1.48 0-.85-.68-1.18-2.22-1.65-1.76-.53-3.28-1.3-3.28-3.47 0-1.89 1.39-3.19 3.08-3.56V4h2.67v1.92c1.45.32 2.71 1.21 2.92 3.02h-1.97c-.13-.98-1.08-1.68-2.26-1.68-1.23 0-2.05.58-2.05 1.43 0 .82.72 1.14 2.16 1.58 1.95.58 3.34 1.38 3.34 3.56 0 2.07-1.52 3.26-3.34 3.58z"/></svg>
+      ExpenseTracker
+    </div>
+    <div class="nav-links">
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="goals.html">Goals</a>
+    </div>
+    <div class="nav-actions">
+      <div class="profile-container">
+        <label for="profile-upload" style="cursor:pointer;margin:0;display:flex;align-items:center;">
+          <img id="nav-avatar" src="https://cdn-icons-png.flaticon.com/512/3177/3177440.png" alt="Profile">
+        </label>
+        <input type="file" id="profile-upload" accept="image/*" onchange="window.ET.uploadProfilePic(event)" style="display:none;">
+        <span id="nav-username">Guest</span>
+      </div>
+      <button class="btn-ghost" onclick="window.ET.toggleDark()" aria-label="Toggle dark mode">🌓</button>
+      <button class="btn-danger btn-sm" onclick="window.ET.logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Stats -->
+  <div class="grid grid-3">
+    <div class="card stat-card primary slide-up">
+      <span class="stat-label">Total Expenses</span>
+      <span class="stat-value" id="total">₦0.00</span>
+    </div>
+    <div class="card stat-card success slide-up" onclick="window.ET.editBudget()" style="cursor:pointer;" title="Click to edit budget">
+      <span class="stat-label">Monthly Budget</span>
+      <span class="stat-value" id="budget-display">₦100,000.00</span>
+    </div>
+    <div class="card stat-card warning slide-up">
+      <span class="stat-label">Remaining</span>
+      <span class="stat-value positive" id="remaining">₦100,000.00</span>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <!-- Add Expense -->
+    <div class="card slide-up">
+      <div class="section-header">
+        <h3>➕ Add Expense</h3>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2">
+          <label for="name">Expense Name</label>
+          <input id="name" placeholder="e.g. Grocery shopping" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="amount">Amount (₦)</label>
+          <input id="amount" type="number" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cat">Category</label>
+          <select id="cat">
+            <option value="Food">🍔 Food</option>
+            <option value="Transport">🚗 Transport</option>
+            <option value="School">🎓 School</option>
+            <option value="Internet">🌐 Internet</option>
+            <option value="Other">📦 Other</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex;align-items:flex-end">
+          <button class="btn-primary" onclick="window.ET.addExpense()">Add Expense</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card slide-up">
+      <div class="section-header">
+        <h3>📊 Spending Breakdown</h3>
+      </div>
+      <div class="chart-container">
+        <canvas id="expenseChart" width="200" height="200"></canvas>
+        <div class="chart-legend" id="chartLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Export -->
+  <div class="section-header">
+    <h3>📋 Recent Expenses</h3>
+    <div class="search-export-wrap">
+      <input id="search-expenses" placeholder="Search expenses…">
+      <button class="btn-ghost btn-sm" onclick="window.ET.exportData()">📥 Export</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="list">
+        <tr><td colspan="5" class="empty-state">No expenses yet. Add your first expense above!</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

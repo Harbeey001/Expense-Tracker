@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Create an account on Expense Tracker">
+<title>Create Account — Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="brand" style="justify-content:center;margin-bottom:6px">
+      <svg viewBox="0 0 24 24" style="width:44px;height:44px"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05 1.18 1.91 2.53 1.91 1.29 0 2.13-.59 2.13-1.48 0-.85-.68-1.18-2.22-1.65-1.76-.53-3.28-1.3-3.28-3.47 0-1.89 1.39-3.19 3.08-3.56V4h2.67v1.92c1.45.32 2.71 1.21 2.92 3.02h-1.97c-.13-.98-1.08-1.68-2.26-1.68-1.23 0-2.05.58-2.05 1.43 0 .82.72 1.14 2.16 1.58 1.95.58 3.34 1.38 3.34 3.56 0 2.07-1.52 3.26-3.34 3.58z"/></svg>
+    </div>
+    <h2>Create Account</h2>
+    <p class="subtitle">Start tracking your expenses today</p>
+
+    <input type="text" id="user" placeholder="Choose a username" autocomplete="username" autofocus>
+    <input type="password" id="pass" placeholder="Create a password" autocomplete="new-password">
+    <button class="btn-primary" id="btn" onclick="window.ET.register()">Create Account</button>
+
+    <div class="divider-container">or</div>
+
+    <button class="social-btn" id="google-btn">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Sign up with Google
+    </button>
+
+    <div class="auth-footer">
+      Already have an account? <a href="login.html">Sign in</a>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDVF8KT55-qgVcqoCJKkd99gi15PEKGxUU",
+    authDomain: "class-1-b3f5d.firebaseapp.com",
+    projectId: "class-1-b3f5d",
+    storageBucket: "class-1-b3f5d.firebasestorage.app",
+    messagingSenderId: "119870420594",
+    appId: "1:119870420594:web:655fde691691895ae334eb"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  // Handle redirect result first (for returning users)
+  getRedirectResult(auth).then((result) => {
+    if (result && result.user) {
+      localStorage.setItem('et_session', JSON.stringify({ username: result.user.email || result.user.uid, expires: Date.now() + 86400000 }));
+      localStorage.setItem('et_users', JSON.stringify({
+        ...JSON.parse(localStorage.getItem('et_users') || '{}'),
+        [result.user.email || result.user.uid]: { username: result.user.email || result.user.uid, password: 'google_auth', createdAt: new Date().toISOString() }
+      }));
+      window.location.href = 'dashboard.html';
+    }
+  }).catch((error) => {
+    console.error('Redirect error:', error);
+  });
+
+  const googleBtn = document.getElementById('google-btn');
+  if (googleBtn) {
+    googleBtn.addEventListener('click', () => {
+      signInWithPopup(auth, provider)
+        .then((result) => {
+          localStorage.setItem('et_session', JSON.stringify({ username: result.user.email || result.user.uid, expires: Date.now() + 86400000 }));
+          localStorage.setItem('et_users', JSON.stringify({
+            ...JSON.parse(localStorage.getItem('et_users') || '{}'),
+            [result.user.email || result.user.uid]: { username: result.user.email || result.user.uid, password: 'google_auth', createdAt: new Date().toISOString() }
+          }));
+          window.location.href = 'dashboard.html';
+        })
+        .catch((error) => {
+          if (error.code === 'auth/popup-blocked' || error.code === 'auth/popup-closed-by-user') {
+            signInWithRedirect(auth, provider);
+          } else {
+            console.error(error);
+            alert('Google Sign-Up failed: ' + error.message);
+          }
+        });
+    });
+  }
+</script>
+</body>
+</html>
